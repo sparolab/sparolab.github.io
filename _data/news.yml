@@ -165,6 +165,9 @@ papers:
         href: "/pulication/international/#vivid-plus"
 
 awards:
+  - date: "Dec. 2026"
+    description: "Prof. <strong>Younggun</strong> received the Young Scientist Award @KROS!"
+
   - date: "Nov. 2026"
     priority: 3
     description: "KISS-IMU won the Qualcomm Innovation Fellowship Korea 2026! (<strong>Jiwon</strong>)"
@@ -197,9 +200,6 @@ awards:
     links:
       - text: "IMU Odometry Challenge"
         href: "/album/album/#album-2026-10-01-2"
-
-  - date: "Sep. 2026"
-    description: "Prof. <strong>Younggun</strong> received the Young Scientist Award @KROS!"
 
   - date: "Sep. 2026"
     description: "<strong>Jiwon</strong> and <strong>Gihyeon</strong> awarded the Ph.D Candidate Fellowship @NRF!"
