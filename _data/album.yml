@@ -204,6 +204,12 @@ categories:
       id: awards
       images:
         # 2026 ---------------------------------------------------------------------------------------
+        - description: "2026년 한국로봇학회 신진상 수상 (조영근 교수님)"
+          key: album-2026-12-04
+          date: "2026.12.04"
+          image_list:
+            - link: /img/album/research/awards/2026/2026_kros_young_scientist/1.png
+
         - description: "2026년 Qualcomm Innovation Fellowship Korea 수상 (KISS-IMU)"
           key: album-2026-11-25
           date: "2026.11.25"

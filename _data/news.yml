@@ -167,6 +167,9 @@ papers:
 awards:
   - date: "Dec. 2026"
     description: "Prof. <strong>Younggun</strong> received the Young Scientist Award @KROS!"
+    links:
+      - text: "Young Scientist Award"
+        href: "/album/album/#album-2026-12-04"
 
   - date: "Nov. 2026"
     priority: 3
