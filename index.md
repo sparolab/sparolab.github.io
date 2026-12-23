@@ -18,7 +18,7 @@ gallery: research_paper
 ---
 
 At SPARO Lab, we develop **Spatial AI** that empowers robots with **seamless situational awareness**.
-Our autonomous multi-robot systems **perceive**, **adapt**, and **collaborate** anywhere in the real world.
+Our autonomous multi-robot systems **perceive**, **adapt**, and **collaborate** anywhere in the real world. <img src="{{ '/img/mascot/owl_emoji.webp' | relative_url }}" alt="SPARO owl" style="height:1.6em; width:auto; vertical-align:-0.4em; display:inline;">
 
 ---
 
