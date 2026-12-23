@@ -1,5 +1,5 @@
 <section
-    class="hero {% if page.hero_height %} {{ page.hero_height }} {% else %} is-medium {% endif %} is-bold is-primary"
+    class="hero {% if page.hero_height %} {{ page.hero_height }} {% else %} is-medium {% endif %} is-bold is-primary{% if page.mascot %} has-mascot{% endif %}"
     {% if page.hero_image %}
         style="background: url('{{ page.hero_image }}') no-repeat center center; background-size: cover;"
     {% endif %}
@@ -21,6 +21,7 @@
             {% endif %}
         </div>
     </div>
+    {% if page.mascot %}{% include mascot.html %}{% endif %}
 </section>
 
 <!-- 2F3349 -->

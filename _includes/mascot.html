@@ -1,0 +1,108 @@
+{% comment %}
+  Lab mascot walking along the bottom edge of the hero. Enabled with `mascot: true` in the page front matter.
+  owl_walk.webp: 17 frames of 200x210 px (0-3 walk cycle, 4-7 its repeat, 8-16 stop / greet / turn back).
+  owl_fly.webp:  16 frames of 254x254 px (0 stand, 1-6 take-off, 7-11 flapping, 12-15 landing).
+{% endcomment %}
+<div class="lab-mascot" aria-hidden="true"></div>
+<style>
+    .hero.has-mascot { position: relative; overflow: hidden; }
+    .lab-mascot {
+        --m: 96px;
+        position: absolute; left: 0; bottom: -2px; z-index: 2;
+        width: var(--m); height: calc(var(--m) * 1.05);
+        background: url('{{ "/img/mascot/owl_walk.webp" | relative_url }}') 0 0 / 1700% 100% no-repeat;
+        cursor: pointer; will-change: transform; user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .lab-mascot.is-flying {
+        width: calc(var(--m) * 1.454); height: calc(var(--m) * 1.454); bottom: calc(-2px - var(--m) * 0.1845);
+        background-image: url('{{ "/img/mascot/owl_fly.webp" | relative_url }}'); background-size: 1600% 100%;
+    }
+    .lab-mascot-feather { position: absolute; left: 0; bottom: 0; z-index: 1; pointer-events: none; will-change: transform, opacity; }
+    .lab-mascot-feather svg { display: block; width: 100%; height: 100%; }
+    @media (max-width: 768px) { .lab-mascot { --m: 64px; } }
+</style>
+<script>
+(function () {
+    var el = document.currentScript.parentNode.querySelector('.lab-mascot');
+    var hero = el.parentNode;
+    new Image().src = '{{ "/img/mascot/owl_fly.webp" | relative_url }}';
+    // [sheet, frame, ms, lift (0..1 of the flight height), feathers to shed]
+    var W = 0, F = 1;
+    var GREET = [[W,8,220],[W,9,120],[W,10,220],[W,11,150],[W,12,170],[W,13,150],[W,14,250],[W,11,150],[W,12,170],[W,13,150],[W,14,250],[W,15,120],[W,16,400]];
+    function flight(cycles) {
+        var seq = [[W,8,160,0],[W,9,110,0],[F,0,140,0],[F,1,90,0],[F,2,90,0],[F,3,90,0],[F,4,90,0],[F,5,90,0],[F,6,90,0]];
+        var n = cycles * 5, i;
+        for (i = 0; i < n; i++) { seq.push([F, 7 + i % 5, 90, Math.sin(Math.PI * (i + 1) / (n + 1)), i % 5 === 0 ? 2 : 0]); }
+        seq[5].push(5);   // a puff of feathers at take-off, a couple more on each wing beat
+        seq.push([F,12,90,0],[F,13,90,0],[F,14,100,0],[F,15,260,0],[W,15,120,0],[W,16,300,0]);
+        return seq;
+    }
+    var w, step, x, dir = 1, frame = 0, seq = null, si = 0, clicked = false, stops = [];
+    function size() { w = parseFloat(getComputedStyle(el).getPropertyValue('--m')) || 96; step = w * 18 / 200; }
+    function plan() {   // where to stop on this crossing: 1-3 places spread over the width, plus the exit edge
+        var k = 1 + Math.floor(Math.random() * 3), span = hero.clientWidth - w, i; stops = [];
+        for (i = 0; i < k; i++) { stops.push(span * (0.06 + 0.88 * (i + 0.25 + 0.5 * Math.random()) / k)); }
+        if (dir < 0) { stops.reverse(); }
+        stops.push(dir > 0 ? span - 6 : 6);   // last stop: say goodbye right before walking off the screen
+    }
+    function draw(sheet, f, lift) {
+        var fly = sheet === F, fw = fly ? w * 1.454 : w;
+        el.classList.toggle('is-flying', fly);
+        el.style.backgroundPosition = (-f * fw) + 'px 0';
+        // keep the owl's centre in place when the sheet changes (walk frame centre 0.52 w, fly frame centre 0.506 fw; both sheets show the owl at the same scale)
+        var ox = fly ? (dir > 0 ? 0.52 : 0.48) * w - 0.506 * fw : 0;
+        var oy = -(lift || 0) * w * 0.75;
+        el.style.transform = 'translate(' + (x + ox) + 'px,' + oy + 'px) scaleX(' + (fly ? 1 : dir) + ')';
+    }
+    var COLORS = ['#1f5fc4', '#3f9be6', '#8fcdf6', '#2f7fd8'];
+    function shed(count, lift) {
+        if (!el.animate) { return; }
+        var cx = x + (dir > 0 ? 0.52 : 0.48) * w, cy = w * (0.45 + 0.75 * (lift || 0)), i;
+        for (i = 0; i < count; i++) {
+            var f = document.createElement('span'), side = Math.random() < 0.5 ? -1 : 1, sz = w * (0.13 + 0.09 * Math.random());
+            var c = COLORS[Math.floor(Math.random() * COLORS.length)];
+            f.className = 'lab-mascot-feather'; f.style.width = sz * 0.45 + 'px'; f.style.height = sz + 'px';
+            f.innerHTML = '<svg viewBox="0 0 18 40"><path d="M9 1C16 8 17 22 9 34C1 22 2 8 9 1Z" fill="' + c + '"/><path d="M9 6V39" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none"/></svg>';
+            hero.appendChild(f);
+            var x0 = cx + side * w * (0.25 + 0.2 * Math.random()), y0 = -cy + w * 0.1 * (Math.random() - 0.5);
+            var x1 = x0 + side * w * (0.25 + 0.5 * Math.random()), y1 = y0 - w * (0.15 + 0.3 * Math.random());   // puffed out and up
+            var sway = w * (0.12 + 0.15 * Math.random()), r0 = 360 * Math.random(), dur = 1700 + 1300 * Math.random();
+            var kf = [
+                { transform: 'translate(' + x0 + 'px,' + y0 + 'px) rotate(' + r0 + 'deg) scale(.4)', opacity: 0, offset: 0 },
+                { transform: 'translate(' + x1 + 'px,' + y1 + 'px) rotate(' + (r0 + side * 70) + 'deg) scale(1)', opacity: 1, offset: 0.18 },
+                { transform: 'translate(' + (x1 + sway) + 'px,' + (y1 * 0.55) + 'px) rotate(' + (r0 + side * 40) + 'deg)', opacity: 1, offset: 0.5 },
+                { transform: 'translate(' + (x1 - sway * 0.6) + 'px,' + (y1 * 0.2) + 'px) rotate(' + (r0 + side * 110) + 'deg)', opacity: 0.9, offset: 0.78 },
+                { transform: 'translate(' + (x1 + sway * 0.4) + 'px,-4px) rotate(' + (r0 + side * 80) + 'deg)', opacity: 0, offset: 1 }
+            ];
+            (function (node) { node.animate(kf, { duration: dur, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { node.remove(); }; })(f);
+        }
+    }
+    size(); x = -w;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        x = hero.clientWidth - w - 24; draw(W, 10); return;
+    }
+    plan();
+    el.addEventListener('click', function () { clicked = true; });
+    window.addEventListener('resize', size);
+    function tick() {
+        var delay = 100, max = hero.clientWidth - w;
+        if (!seq && clicked && x > 0 && x < max) { seq = flight(3); si = 0; }
+        clicked = false;
+        if (!seq && stops.length && (dir > 0 ? x >= stops[0] : x <= stops[0])) {
+            stops.shift(); seq = (!stops.length || Math.random() < 0.7) ? GREET : flight(1); si = 0;
+        }
+        if (seq) {
+            draw(seq[si][0], seq[si][1], seq[si][3]); delay = seq[si][2];
+            if (seq[si][4]) { shed(seq[si][4], seq[si][3]); }
+            if (++si >= seq.length) { seq = null; }
+        } else {
+            frame = (frame + 1) % 4; x += dir * step;
+            if (x > max + w * 1.1) { x = -w * 1.1; plan(); delay = 1500; }   // off the right edge: come in from the left again
+            draw(W, frame);
+        }
+        setTimeout(tick, delay);
+    }
+    tick();
+})();
+</script>
